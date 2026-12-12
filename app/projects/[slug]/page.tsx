@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import ProjectGallery from "@/components/ProjectGallery";
 import ProjectJsonLd from "@/components/ProjectJsonLd";
 import ProjectShareActions from "@/components/ProjectShareActions";
+import ActiveBadge from "@/components/ActiveBadge";
 import { projects, type Project } from "@/lib/projects";
 import { SITE_NAME } from "@/lib/site";
 
@@ -27,8 +28,7 @@ export async function generateMetadata({
   const title = `${project.title} | ${SITE_NAME}`;
 
   return {
-    // app/projects/layout.tsx sets a plain string title, which clears the root
-    // "%s | Cody Thornell" template for its children - so apply the suffix here.
+    // absolute, so <title> matches the og:title and twitter:title below exactly
     title: { absolute: title },
     description: project.description,
     alternates: { canonical: url },
@@ -90,6 +90,11 @@ export default async function ProjectPage({
                 </nav>
 
                 <ul className="flex flex-wrap items-center gap-2">
+                  {project.active && (
+                    <li>
+                      <ActiveBadge className="py-1" />
+                    </li>
+                  )}
                   {project.award && (
                     <li className="inline-flex items-center gap-1 rounded-full bg-yellow-400 px-2.5 py-1 text-xs font-semibold text-black">
                       <Trophy className="size-3.5" aria-hidden="true" />

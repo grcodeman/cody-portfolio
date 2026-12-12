@@ -79,6 +79,11 @@ export default function LightSky() {
     let sky: CanvasGradient | null = null;
 
     const draw = (now: number) => {
+      // ~30fps is plenty for clouds drifting 4-13px/s, and halves the canvas work
+      if (now - last < 30 && !stale) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
       const dt = Math.min(now - last, 50) / 1000;
       last = now;
       if (isSkyPaused() && !stale) {

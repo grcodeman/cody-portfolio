@@ -70,7 +70,8 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-3 right-3 z-20 grid size-11 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/85 [&_svg]:pointer-events-none [&_svg]:size-5"
+            // sticky across both grid rows, so it stays on screen while a tall panel scrolls
+            className="sticky top-3 z-20 col-start-1 row-start-1 row-end-3 mt-3 mr-3 grid size-11 place-items-center self-start justify-self-end rounded-full bg-black/70 text-white transition-colors hover:bg-black/85 focus-visible:outline-white! focus-visible:outline-offset-0! focus-visible:shadow-[0_0_0_4px_rgb(0_0_0/0.7)] short:row-end-2 [&_svg]:pointer-events-none [&_svg]:size-5"
           >
             <XIcon />
             <span className="sr-only">Close</span>

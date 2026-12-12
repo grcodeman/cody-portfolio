@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import ProjectShareActions from "@/components/ProjectShareActions";
+import ActiveBadge from "@/components/ActiveBadge";
 import type { Project } from "@/lib/projects";
 
 // direction: 1 = moving forward (new image enters from the right), -1 = backward
@@ -21,7 +22,9 @@ const slideVariants = {
   exit: (d: number) => ({ x: d > 0 ? "-100%" : "100%" }),
 };
 
-const IMAGE_BUTTON = "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/85";
+// white focus ring with a dark edge: reads on any screenshot behind it
+const ON_IMAGE_FOCUS = "focus-visible:outline-white! focus-visible:outline-offset-0! focus-visible:shadow-[0_0_0_4px_rgb(0_0_0/0.7)]";
+const IMAGE_BUTTON = `absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/85 ${ON_IMAGE_FOCUS}`;
 const QUIET_ACTION = "inline-flex min-h-9 items-center gap-1.5 text-sm text-gray-600 transition-colors hover:text-black dark:text-gray-400 dark:hover:text-white";
 
 export default function ProjectModal({
@@ -60,7 +63,8 @@ export default function ProjectModal({
     <Dialog open={!!project} onOpenChange={(open) => !open && onClose()}>
       {/* auto-rows-max stops the grid squashing the image row on short windows, which laid the
           screenshot over the text; data-lenis-prevent lets the panel scroll while Lenis is stopped.
-          The width follows the window height so image and text fit together without cropping. */}
+          The width follows the window height so image and text fit together without cropping;
+          on short wide windows (short:) the text sits beside the picture instead of under it. */}
       <DialogContent
         data-lenis-prevent
         onOpenAutoFocus={(e) => {
@@ -73,14 +77,14 @@ export default function ProjectModal({
           e.preventDefault();
           opener.current?.focus({ preventScroll: true });
         }}
-        className={`auto-rows-max gap-0 rounded-xl outline-none! bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 sm:max-w-[min(36rem,max(24rem,66dvh))] max-h-[94dvh] p-0 ${settled ? "overflow-y-auto" : "overflow-visible"}`}
+        className={`auto-rows-max gap-0 rounded-xl outline-none! bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 sm:max-w-[min(36rem,max(24rem,66dvh))] short:max-w-[min(58rem,calc(100%-2rem))]! short:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] max-h-[94dvh] p-0 ${settled ? "overflow-y-auto" : "overflow-visible"}`}
       >
         {project && (
           <>
             {/* layoutId matches the card thumbnail, so the modal grows out of the card */}
             <motion.div
               layoutId={reduceMotion ? undefined : `project-thumb-${project.slug}`}
-              className="relative aspect-[940/788] max-h-[60dvh] w-full overflow-hidden rounded-t-xl bg-gray-100 dark:bg-zinc-950"
+              className="relative col-start-1 row-start-1 aspect-[940/788] max-h-[60dvh] w-full overflow-hidden rounded-t-xl bg-gray-100 dark:bg-zinc-950 short:max-h-none short:rounded-tr-none short:rounded-bl-xl"
               transition={{ type: "spring", stiffness: 300, damping: 34 }}
             >
               <AnimatePresence initial={false} custom={direction}>
@@ -114,6 +118,7 @@ export default function ProjectModal({
                   {project.award}
                 </p>
               )}
+              {project.active && <ActiveBadge onImage className="absolute bottom-3 left-3 py-1" />}
               {hasMultiple && (
                 <>
                   <button
@@ -143,7 +148,7 @@ export default function ProjectModal({
               )}
             </motion.div>
 
-            <div className="space-y-4 p-5 sm:p-6">
+            <div className="col-start-1 row-start-2 space-y-3 p-5 short:col-start-2 short:row-start-1 short:self-center">
               <div className="space-y-2">
                 <DialogTitle className="text-2xl leading-tight font-semibold text-black dark:text-white">
                   {project.title}

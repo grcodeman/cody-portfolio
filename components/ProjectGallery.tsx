@@ -51,8 +51,9 @@ export default function ProjectGallery({
         // vertical rail beside the plate on sm+, horizontal under it on mobile.
         // `self-stretch` + `overflow-y-auto` keeps it from ever growing taller
         // than the plate; on mobile it scrolls sideways inside itself instead.
+        // p-1/-m-1 leaves room for the focus ring, which the scroller would clip.
         <ul
-          className="flex shrink-0 gap-3 overflow-x-auto sm:w-20 sm:flex-col sm:self-stretch sm:overflow-x-visible sm:overflow-y-auto"
+          className="-m-1 flex max-w-[calc(100%+0.5rem)] shrink-0 gap-3 overflow-x-auto p-1 sm:w-[5.5rem] sm:max-w-none sm:flex-col sm:self-stretch sm:overflow-x-visible sm:overflow-y-auto"
           onKeyDown={(e) => {
             const delta =
               e.key === "ArrowDown" || e.key === "ArrowRight"
@@ -72,7 +73,7 @@ export default function ProjectGallery({
                 onClick={() => setActive(i)}
                 aria-label={`Show ${title} screenshot ${i + 1} of ${images.length}`}
                 aria-current={i === active ? "true" : undefined}
-                className={`relative block aspect-[940/788] w-full overflow-hidden rounded-md border bg-gray-100 transition-opacity duration-200 dark:bg-zinc-950 ${
+                className={`relative block aspect-[940/788] w-full overflow-hidden rounded-md border bg-gray-100 transition-opacity duration-200 focus-visible:opacity-100 dark:bg-zinc-950 ${
                   i === active
                     ? "border-blue-600 opacity-100 dark:border-blue-400"
                     : "border-gray-200 opacity-55 hover:opacity-100 dark:border-zinc-800"

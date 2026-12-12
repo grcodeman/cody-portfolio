@@ -34,6 +34,11 @@ export default function Starfield() {
     let meteor: Meteor | null = null;
 
     const draw = (now: number) => {
+      // ~30fps for twinkling; full rate only while a fast meteor is on screen
+      if (!meteor && now - last < 30 && !stale) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
       const dt = Math.min(now - last, 50) / 1000; // clamp so a backgrounded tab doesn't teleport the meteor
       last = now;
       if (isSkyPaused() && !stale) {

@@ -44,7 +44,7 @@ export default function Contact() {
               Hiring, or have a question about a project? Send me a message. For Electric Trident work, email{" "}
               <a
                 href="mailto:cody@electrictrident.com"
-                className="text-blue-700 underline decoration-blue-700/30 underline-offset-4 transition-colors hover:decoration-blue-700 dark:text-blue-400 dark:decoration-blue-400/30 dark:hover:decoration-blue-400"
+                className="text-blue-700 underline [overflow-wrap:anywhere] decoration-blue-700/30 underline-offset-4 transition-colors hover:decoration-blue-700 dark:text-blue-400 dark:decoration-blue-400/30 dark:hover:decoration-blue-400"
               >
                 cody@electrictrident.com
               </a>

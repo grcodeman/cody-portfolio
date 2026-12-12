@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import ActiveBadge from "@/components/ActiveBadge";
 import type { Project } from "@/lib/projects";
 
 const MAX_TILT = 7; // degrees at the card's edge
@@ -40,6 +41,7 @@ export default function ProjectCard({
 }) {
   const headingId = `project-${project.slug}-title`;
   const awardId = `project-${project.slug}-award`;
+  const activeId = `project-${project.slug}-active`;
   const shownTech = visibleTech(project.tech);
   const extraTech = project.tech.length - shownTech.length;
   const tiltRef = useRef<HTMLElement>(null);
@@ -75,11 +77,11 @@ export default function ProjectCard({
   return (
     <article
       ref={tiltRef}
-      className={`relative block h-full [transform-style:preserve-3d] transition-transform duration-300 ease-out will-change-transform ${flying ? "z-30" : ""}`}
+      className={`relative block h-full [transform-style:preserve-3d] transition-transform duration-300 ease-out ${flying ? "z-30" : ""}`}
       // a tilt transform under the flying thumb would skew what framer measures
       onMouseMove={flying ? undefined : handleTilt}
       onMouseLeave={resetTilt}
-      aria-labelledby={project.award ? `${headingId} ${awardId}` : headingId}
+      aria-labelledby={[headingId, project.active && activeId, project.award && awardId].filter(Boolean).join(" ")}
     >
       {/* no overflow-hidden here: it would clip the thumbnail's flight back from the modal.
           The thumbnail rounds its own top corners instead. */}
@@ -99,6 +101,8 @@ export default function ProjectCard({
             className="object-cover"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
           />
+          {/* bottom-left: the top-left corner is where most screenshots carry their logo */}
+          {project.active && <ActiveBadge id={activeId} onImage className="absolute bottom-2 left-2" />}
           {project.award && (
             <p
               id={awardId}
@@ -125,8 +129,8 @@ export default function ProjectCard({
           <p className="line-clamp-3 text-sm text-gray-600 dark:text-gray-400">
             {project.description}
           </p>
-          {/* budgeted above so this never wraps to a second row */}
-          <ul className="mt-auto flex gap-1.5 overflow-hidden pt-1">
+          {/* budgeted above to fit one row; it wraps rather than clips if text is enlarged */}
+          <ul className="mt-auto flex flex-wrap gap-1.5 pt-1">
             {shownTech.map((tech) => (
               <li key={tech} className="pill shrink-0">
                 {tech}

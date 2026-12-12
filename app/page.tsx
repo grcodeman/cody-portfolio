@@ -105,7 +105,7 @@ export default function Home() {
             <div className="flex items-center gap-4">
               <Image src="/companies/electric-trident.png" alt="" aria-hidden="true" width={48} height={48} className="h-12 w-12 shrink-0 rounded-full" />
               <div className="space-y-1">
-                <p className="font-medium">Freelance Software Engineer</p>
+                <h2 className="font-medium">Freelance Software Engineer</h2>
                 <a
                   href="https://electrictrident.com"
                   target="_blank"
@@ -120,7 +120,7 @@ export default function Home() {
               companies/<wbr />organizations in our portfolio. Reach out to{" "}
               <a
                 href="mailto:cody@electrictrident.com"
-                className="relative z-10 rounded-sm text-blue-700 underline decoration-blue-700/30 underline-offset-4 transition-colors hover:decoration-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400 dark:decoration-blue-400/30 dark:hover:decoration-blue-400">
+                className="relative z-10 rounded-sm text-blue-700 underline [overflow-wrap:anywhere] decoration-blue-700/30 underline-offset-4 transition-colors hover:decoration-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400 dark:decoration-blue-400/30 dark:hover:decoration-blue-400">
                 cody@electrictrident.com
               </a>{" "}
               for more information.

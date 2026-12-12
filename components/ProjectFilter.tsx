@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { CATEGORIES, type Category } from "@/lib/projects";
 
 interface ProjectFilterProps {
@@ -9,6 +9,7 @@ interface ProjectFilterProps {
 }
 
 export default function ProjectFilter({ active, onChange }: ProjectFilterProps) {
+  const reduceMotion = useReducedMotion();
   return (
     // sized to sit on one line in the desktop column; wraps on phones so no category is hidden
     <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-1.5">
@@ -31,7 +32,7 @@ export default function ProjectFilter({ active, onChange }: ProjectFilterProps) 
               <motion.span
                 layoutId="filter-blob"
                 className="absolute inset-0 rounded-full bg-signature"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
               />
             )}
             <span className="relative z-10">{category}</span>
