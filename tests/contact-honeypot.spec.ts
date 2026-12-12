@@ -67,3 +67,22 @@ test("bot submission carries a filled _gotcha for Formspree to drop", async ({ p
 
   expect(posted[0]._gotcha).toBe("http://spam.example.com");
 });
+
+test("sending keeps the visitor on the site and confirms it", async ({ page }) => {
+  await stubFormspree(page);
+  await fillHumanFields(page);
+  await page.click('button[type="submit"]');
+  await expect(page.getByRole("status")).toContainText("Message sent");
+  await expect(page).toHaveURL(/\/contact$/);
+});
+
+test("if Formspree refuses the fetch, the form posts normally", async ({ page }) => {
+  await page.route("**formspree.io/**", (route) =>
+    route.request().isNavigationRequest()
+      ? route.fulfill({ status: 200, contentType: "text/html", body: "ok" })
+      : route.fulfill({ status: 403, contentType: "application/json", body: "{}" }),
+  );
+  await fillHumanFields(page);
+  await page.click('button[type="submit"]');
+  await expect(page).toHaveURL(/formspree\.io/);
+});

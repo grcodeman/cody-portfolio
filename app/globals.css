@@ -2,25 +2,12 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* short, wide windows (laptops at 1366x768, phones held sideways) */
+@custom-variant short (@media (min-width: 640px) and (max-height: 720px));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -63,19 +50,6 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
@@ -97,19 +71,6 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
@@ -118,6 +79,12 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty; /* no one-word last lines */
   }
 }
 
@@ -131,32 +98,16 @@
     @apply block text-sm font-medium text-foreground mb-2;
   }
 
+  /* field edges are gray-500 / zinc-500: 3:1 or better against fill and page (WCAG 1.4.11) */
   .contact-form input,
   .contact-form textarea {
-    @apply w-full px-4 py-3 rounded-lg border border-input bg-background text-foreground caret-blue-600
-           placeholder:text-muted-foreground focus:outline-none focus:ring-2
-           focus:ring-blue-600 focus:border-transparent transition-colors duration-200
-           hover:border-ring/50;
+    @apply w-full px-4 py-3 rounded-lg border border-gray-500 bg-white text-foreground caret-blue-600
+           placeholder:text-muted-foreground transition-colors duration-200
+           hover:border-gray-700 dark:border-zinc-500 dark:bg-zinc-950 dark:hover:border-zinc-300;
   }
 
   .contact-form textarea {
     @apply min-h-[120px] max-h-[300px] resize-y;
-  }
-
-  .contact-form button[type="submit"] {
-    @apply w-full px-6 py-3 rounded-lg font-medium text-white bg-signature
-           hover:brightness-90 transition-[filter] duration-200
-           focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2
-           focus-visible:ring-offset-background;
-  }
-
-  .contact-form button[type="submit"]:disabled {
-    @apply opacity-50 cursor-not-allowed;
-  }
-
-  .dark .contact-form input,
-  .dark .contact-form textarea {
-    @apply bg-zinc-950;
   }
 }
 
@@ -174,7 +125,6 @@ body {
 :focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* matching hand cursor for anything clickable */
@@ -193,4 +143,17 @@ a, button, summary, label, select, [role="button"], .cursor-pointer {
 /* filled accent surfaces (buttons, active pills); blue-600 keeps white text at 5.2:1 in both themes */
 @utility bg-signature {
   @apply bg-blue-600;
+}
+
+/* the site's two buttons: one solid per group, the rest outlined */
+@utility btn-primary {
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-signature px-5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-secondary {
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-gray-300 bg-white/70 px-5 text-sm font-medium text-gray-800 transition-colors hover:border-blue-600 hover:text-black dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-gray-200 dark:hover:border-blue-400 dark:hover:text-white;
+}
+
+/* tech and category labels, the same on cards, the modal and project pages */
+@utility pill {
+  @apply rounded-full border border-gray-300 bg-white/70 px-2.5 py-0.5 text-xs whitespace-nowrap text-gray-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-300;
 }

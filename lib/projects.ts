@@ -12,6 +12,8 @@ export type Project = {
   images: string[];
   links: ProjectLink[];
   featured: boolean;
+  /** still being worked on; shows an "Active" badge */
+  active?: boolean;
   award?: string;
 };
 
@@ -28,18 +30,17 @@ export const CATEGORIES = [
 export type Category = (typeof CATEGORIES)[number];
 
 export const projects: Project[] = [
-  // --- Featured Projects ---
+  // --- Featured: the home page shows these six, in this order ---
   {
-    slug: "volleynet",
-    title: "VolleyNet",
+    slug: "atom-medic",
+    title: "ATOM Medic",
     description:
-      "Volleyball community app with over-the-air releases, SMS notifications, and product analytics wired end to end.",
-    tech: ["Flutter", "Supabase", "Twilio", "Shorebird OTA", "PostHog", "Metabase"],
-    categories: ["Mobile"],
-    images: ["/projects/volleynet.png", "/projects/volleynet2.png"],
-    links: [{ label: "Live Site", url: "https://www.volleynetapp.com/" }, { label: "App Store", url: "https://apps.apple.com/us/app/volleynet-sports-social-app/id6779828510" }, { label: "Google Play", url: "https://play.google.com/store/apps/details?id=com.volleynetapp.volleynet" }],
+      "HoloLens 2 mixed reality assistant that walks EMS crews step by step through pediatric medication dosing, with a companion Flutter tablet app and Firebase sync.",
+    tech: ["Unity", "HoloLens", "Flutter", "Firebase", "Blender"],
+    categories: ["Mobile", "AR/VR"],
+    images: ["/projects/atom.png", "/projects/atom2.png", "/projects/atom3.png"],
+    links: [{ label: "Presentation", url: "https://drive.google.com/file/d/1XQR8a8fOhKnBW354L3MIUmQ4YsgYtl55/view" }, { label: "Article", url: "https://wmich.edu/news/2023/05/71778" }],
     featured: true,
-    award: "3 Pitch Grants",
   },
   {
     slug: "cultivate269",
@@ -50,6 +51,7 @@ export const projects: Project[] = [
     images: ["/projects/cultivate1.png", "/projects/cultivate2.png", "/projects/cultivate3.png", "/projects/cultivate4.png"],
     links: [{ label: "Live Site", url: "https://cultivate269.com/" }, { label: "Article", url: "https://wmich.edu/news/news/2026/04/cultivate-269-2026-pitch-competition-winner-sam-marseille" }],
     featured: true,
+    active: true,
   },
   {
     slug: "bronconav",
@@ -61,6 +63,7 @@ export const projects: Project[] = [
     images: ["/projects/bronconav.png", "/projects/bronconav2.png", "/projects/bronconav3.png"],
     links: [{ label: "Live Site", url: "https://www.bronconav.com/" }, { label: "Article", url: "https://www.westernherald.com/news/article_e1c3bf06-8b82-4ac7-ac92-fd11bb3c68c5.html" }],
     featured: true,
+    active: true,
   },
   {
     slug: "ignite-atp",
@@ -74,29 +77,16 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    slug: "shelf-inventory",
-    title: "Shelf Inventory",
-    description: "Mobile app for restaurant inventory management built with Flutter and Firebase.",
-    tech: ["Flutter", "Firebase", "Dart"],
-    categories: ["Mobile"],
-    images: ["/projects/shelf.png", "/projects/shelf2.png"],
-    links: [{ label: "Live Site", url: "https://www.shelfapp.io/" }, { label: "Article", url: "https://michigansbdc.org/startups/shelf-llc/"}],
-    featured: true,
-    award: "2 Pitch Awards",
-  },
-  {
-    slug: "atom-medic",
-    title: "ATOM Medic",
+    slug: "ogiek-messenger",
+    title: "Ogiek Messenger",
     description:
-      "HoloLens 2 mixed reality assistant that walks EMS crews step by step through pediatric medication dosing, with a companion Flutter tablet app and Firebase sync.",
-    tech: ["Unity", "HoloLens", "Flutter", "Firebase", "Blender"],
-    categories: ["Mobile", "AR/VR"],
-    images: ["/projects/atom.png", "/projects/atom2.png", "/projects/atom3.png"],
-    links: [{ label: "Presentation", url: "https://drive.google.com/file/d/1XQR8a8fOhKnBW354L3MIUmQ4YsgYtl55/view" }, { label: "Article", url: "https://wmich.edu/news/2023/05/71778" }],
+      "SMS system for the Ogiek community with preset menus and an LLM-powered RAG engine for custom queries.",
+    tech: ["Python", "Ollama", "Langchain", "SMS"],
+    categories: ["AI/ML"],
+    images: ["/projects/ogiek.png"],
+    links: [{ label: "GitHub", url: "https://github.com/grcodeman/sautiyaogiek" }],
     featured: true,
   },
-
-  // --- Non-Featured Projects ---
   {
     slug: "vantage",
     title: "Vantage",
@@ -106,8 +96,10 @@ export const projects: Project[] = [
     categories: ["AI/ML", "Web Dev"],
     images: ["/projects/vantage.png", "/projects/vantage2.png"],
     links: [{ label: "Live Site", url: "https://liminalgroupvantage.com/" }],
-    featured: false,
+    featured: true,
+    active: true,
   },
+  // --- Everything else ---
   {
     slug: "swivelserve",
     title: "SwivelServe",
@@ -118,6 +110,29 @@ export const projects: Project[] = [
     images: ["/projects/swivelserve.png", "/projects/swivelserve2.png", "/projects/swivelserve3.png"],
     links: [{ label: "Live Site", url: "https://portal.swivelserve.com/" }],
     featured: false,
+  },
+  {
+    slug: "volleynet",
+    title: "VolleyNet",
+    description:
+      "Volleyball community app with over-the-air releases, SMS notifications, and product analytics wired end to end.",
+    tech: ["Flutter", "Supabase", "Twilio", "Shorebird OTA", "PostHog", "Metabase"],
+    categories: ["Mobile"],
+    images: ["/projects/volleynet.png", "/projects/volleynet2.png"],
+    links: [{ label: "Live Site", url: "https://www.volleynetapp.com/" }, { label: "App Store", url: "https://apps.apple.com/us/app/volleynet-sports-social-app/id6779828510" }, { label: "Google Play", url: "https://play.google.com/store/apps/details?id=com.volleynetapp.volleynet" }],
+    featured: false,
+    award: "3 Pitch Grants",
+  },
+  {
+    slug: "shelf-inventory",
+    title: "Shelf Inventory",
+    description: "Mobile app for restaurant inventory management built with Flutter and Firebase.",
+    tech: ["Flutter", "Firebase", "Dart"],
+    categories: ["Mobile"],
+    images: ["/projects/shelf.png", "/projects/shelf2.png"],
+    links: [{ label: "Live Site", url: "https://www.shelfapp.io/" }, { label: "Article", url: "https://michigansbdc.org/startups/shelf-llc/"}],
+    featured: false,
+    award: "2 Pitch Awards",
   },
   {
     slug: "nasa-bioexplorer",
@@ -189,17 +204,6 @@ export const projects: Project[] = [
     links: [{ label: "Live Site", url: "https://clean-cloud-karma.lovable.app/" }],
     featured: false,
     award: "Top 3 - Bronco 2026",
-  },
-  {
-    slug: "ogiek-messenger",
-    title: "Ogiek Messenger",
-    description:
-      "SMS system for the Ogiek community with preset menus and an LLM-powered RAG engine for custom queries.",
-    tech: ["Python", "Ollama", "Langchain", "SMS"],
-    categories: ["AI/ML"],
-    images: ["/projects/ogiek.png"],
-    links: [{ label: "GitHub", url: "https://github.com/grcodeman/sautiyaogiek" }],
-    featured: false,
   },
   {
     slug: "qbronco",

@@ -41,7 +41,7 @@ On top of that he is studying for an MBA, focused on the business side of techno
 - **Single source of project content:** `lib/projects.ts`. Shared site metadata lives in `lib/site.ts`. The listing, modal, detail page, sitemap, OG image, and JSON-LD are all generated from these files.
 - **`public/llms.txt` is maintained by hand.** Update it whenever experience or projects change.
 - **Blog:** the route is currently disabled (moved to `app/_blog`). Whether it comes back is undecided.
-- **Light and dark themes are both required.** Neither theme is the canonical one.
+- **Light and dark themes are both required.** Dark is the default for first-time visitors (decided 2026-12-12); light stays fully supported through the toggle.
 
 ## Brand Commitments
 
@@ -59,7 +59,7 @@ On top of that he is studying for an MBA, focused on the business side of techno
   - HackWMU 2024: 1st Place
   - MWC3 2024: 1st Place
   - sprint.dev 2025: 1st Place
-  - Bronco 2026: Top 3 (NASA BioExplorer)
+  - Bronco 2026: Top 3 (EcoClean)
   - Localhost 2025: Top 5 (FlightBrief AI)
 - **Press:**
   - WMU News on Cultivate269 and ATOM Medic

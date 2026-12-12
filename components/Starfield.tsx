@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
+import { isSkyPaused } from "@/components/SkyToggle";
 
 // Dark-mode background. Far → near: near layers are bigger, brighter, sparser, and move more with scroll.
 const LAYERS = [
@@ -28,13 +29,24 @@ export default function Starfield() {
     if (!canvas || !ctx || resolvedTheme !== "dark") return;
 
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, raf = 0, last = 0, nextMeteor = rand(1500, 4000);
+    let w = 0, h = 0, raf = 0, last = 0, t = 0, stale = true, nextMeteor = rand(1500, 4000);
     let stars: Star[] = [];
     let meteor: Meteor | null = null;
 
-    const draw = (t: number) => {
-      const dt = Math.min(t - last, 50) / 1000; // clamp so a backgrounded tab doesn't teleport the meteor
-      last = t;
+    const draw = (now: number) => {
+      // ~30fps for twinkling; full rate only while a fast meteor is on screen
+      if (!meteor && now - last < 30 && !stale) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      const dt = Math.min(now - last, 50) / 1000; // clamp so a backgrounded tab doesn't teleport the meteor
+      last = now;
+      if (isSkyPaused() && !stale) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      stale = false;
+      t += dt * 1000; // own clock, so the sky picks up where it stopped after a pause
       ctx.clearRect(0, 0, w, h);
       const scroll = still ? 0 : window.scrollY;
 
@@ -103,12 +115,13 @@ export default function Starfield() {
           speed: l.speed,
         }))
       );
+      stale = true; // resizing wiped the canvas, so repaint once even while paused
       if (still) draw(0);
     };
 
     resize();
     window.addEventListener("resize", resize);
-    if (!still) raf = requestAnimationFrame((t) => { last = t; draw(t); });
+    if (!still) raf = requestAnimationFrame((now) => { last = now - 16; draw(now); });
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
