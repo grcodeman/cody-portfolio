@@ -3,13 +3,10 @@
 import Image from "next/image";
 import pfp from "../public/pfp.png";
 import ThemeToggle from "./ui/theme-toggle";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FaBars } from "react-icons/fa";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-const NAV_LINK = "px-3 py-1 rounded transition-colors hover:bg-gray-100 dark:hover:bg-zinc-800 aria-[current=page]:bg-gray-100 dark:aria-[current=page]:bg-zinc-800";
+const NAV_LINK = "inline-flex min-h-11 items-center rounded-full px-2.5 text-sm transition-colors hover:bg-white/60 sm:px-4 sm:text-base dark:hover:bg-zinc-800 aria-[current=page]:bg-white aria-[current=page]:text-blue-700 dark:aria-[current=page]:bg-zinc-800 dark:aria-[current=page]:text-blue-400";
 
 export default function Header() {
   const pathname = usePathname();
@@ -17,19 +14,24 @@ export default function Header() {
     (href === "/" ? pathname === "/" : pathname.startsWith(href)) ? "page" : undefined;
 
   return (
-    <header className="flex items-center justify-between mb-12">
+    <header className="mb-10 flex items-center justify-between sm:mb-12">
+      <a href="#main" className="btn-primary sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50">
+        Skip to content
+      </a>
+
       {/* PFP */}
       <Link
         href="/"
         aria-label="Cody Thornell - home"
-        className="block w-20 h-20 rounded-full overflow-hidden"
+        className="block size-14 shrink-0 rounded-full overflow-hidden sm:size-20"
       >
         <Image src={pfp} alt="" aria-hidden="true" width={80} height={80} priority className="transition-transform duration-300 hover:scale-110" />
       </Link>
 
-      {/* Desktop Nav */}
-      <nav className="hidden md:flex space-x-4">
-        <Link href="/" aria-current={current("/")} className={NAV_LINK}>
+      {/* three links fit at every width, so there is no menu to open */}
+      <nav aria-label="Main" className="flex sm:gap-1">
+        {/* the photo already links home, so this one gives way on very narrow phones */}
+        <Link href="/" aria-current={current("/")} className={`${NAV_LINK} max-[359px]:hidden`}>
           Home
         </Link>
         <Link href="/projects" aria-current={current("/projects")} className={NAV_LINK}>
@@ -44,31 +46,6 @@ export default function Header() {
           Contact
         </Link>
       </nav>
-
-      {/* Mobile Nav */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="md:hidden" aria-label="Open navigation menu">
-            <FaBars className="w-6 h-6" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent sideOffset={4} className="md:hidden">
-          <DropdownMenuItem asChild>
-            <Link href="/">Home</Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/projects">Projects</Link>
-          </DropdownMenuItem>
-          {/* Blog hidden until there are posts
-          <DropdownMenuItem asChild>
-            <Link href="/blog">Blog</Link>
-          </DropdownMenuItem>
-          */}
-          <DropdownMenuItem asChild>
-            <Link href="/contact">Contact</Link>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
 
       {/* Theme Button */}
       <ThemeToggle />

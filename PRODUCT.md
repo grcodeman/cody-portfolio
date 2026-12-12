@@ -59,7 +59,7 @@ On top of that he is studying for an MBA, focused on the business side of techno
   - HackWMU 2024: 1st Place
   - MWC3 2024: 1st Place
   - sprint.dev 2025: 1st Place
-  - Bronco 2026: Top 3 (NASA BioExplorer)
+  - Bronco 2026: Top 3 (EcoClean)
   - Localhost 2025: Top 5 (FlightBrief AI)
 - **Press:**
   - WMU News on Cultivate269 and ATOM Medic

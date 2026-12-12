@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
 import Header from "@/components/Header";
 import ProjectGallery from "@/components/ProjectGallery";
 import ProjectJsonLd from "@/components/ProjectJsonLd";
@@ -52,8 +52,6 @@ function relatedProjects(current: Project) {
   return [...sameCategory, ...rest.filter((p) => !seen.has(p.slug))].slice(0, 3);
 }
 
-const LABEL = "text-[11px] font-semibold tracking-[0.14em] text-gray-600 uppercase dark:text-gray-400";
-
 export default async function ProjectPage({
   params,
 }: {
@@ -69,13 +67,12 @@ export default async function ProjectPage({
   return (
     <div className="text-black transition-colors duration-300 dark:text-white">
       <ProjectJsonLd project={project} />
-      <div className="mx-auto max-w-xl px-4 py-20">
+      <div className="mx-auto max-w-xl px-4 py-10 sm:py-20">
         <Header />
 
-        <main>
-          {/* The screenshots are the point of this page, so the whole article
-              widens out of the prose column on md+ (contained: 100vw - 3rem). */}
-          <div className="space-y-14 md:relative md:left-1/2 md:w-[min(40rem,calc(100vw-3rem))] md:-translate-x-1/2">
+        <main id="main">
+          {/* same column as the header and footer, so every left edge lines up */}
+          <div className="space-y-14 sm:space-y-16">
             <article className="space-y-8">
               {/* ---------- masthead: everything resolved before the stage ---------- */}
               <div className="space-y-5">
@@ -85,7 +82,7 @@ export default async function ProjectPage({
                 <nav aria-label="Breadcrumb">
                   <Link
                     href="/projects"
-                    className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-gray-600 transition-colors hover:text-black dark:text-gray-400 dark:hover:text-white"
+                    className="inline-flex min-h-9 w-fit items-center gap-1.5 text-sm font-medium text-gray-600 transition-colors hover:text-black dark:text-gray-400 dark:hover:text-white"
                   >
                     <ArrowLeft className="size-3.5" aria-hidden="true" />
                     All projects
@@ -103,18 +100,18 @@ export default async function ProjectPage({
                   {project.categories.map((category) => (
                     <li
                       key={category}
-                      className="rounded-full border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600 dark:border-zinc-800 dark:text-gray-400"
+                      className="pill py-1"
                     >
                       {category}
                     </li>
                   ))}
                 </ul>
 
-                <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+                <h1 className="text-4xl font-bold tracking-tight">
                   {project.title}
                 </h1>
 
-                <p className="max-w-2xl text-lg leading-relaxed text-gray-600 dark:text-gray-400">
+                <p className="text-lg leading-relaxed text-gray-600 dark:text-gray-400">
                   {project.description}
                 </p>
 
@@ -126,7 +123,7 @@ export default async function ProjectPage({
                       href={primaryLink.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-signature px-4 py-2 text-sm font-medium text-white transition-[filter] hover:brightness-90"
+                      className="btn-primary"
                     >
                       {primaryLink.label}
                       <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -138,27 +135,22 @@ export default async function ProjectPage({
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-blue-600/60 hover:text-black dark:border-zinc-800 dark:text-gray-300 dark:hover:border-blue-400/60 dark:hover:text-white"
+                      className="btn-secondary"
                     >
                       {link.label}
                       <ArrowUpRight className="size-4" aria-hidden="true" />
                     </a>
                   ))}
-                  <ProjectShareActions project={project} copyOnly size="md" />
+                  <ProjectShareActions project={project} />
                 </div>
 
-                <div
-                  aria-hidden="true"
-                  className="h-px w-full bg-gray-200 dark:bg-zinc-800"
-                />
-
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
-                  <h2 className={LABEL}>Built with</h2>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 border-t border-gray-300/70 pt-5 dark:border-zinc-800">
+                  <h2 className="text-sm font-medium">Built with</h2>
                   <ul className="flex flex-wrap gap-1.5">
                     {project.tech.map((tech) => (
                       <li
                         key={tech}
-                        className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-700 dark:bg-zinc-900 dark:text-gray-300"
+                        className="pill"
                       >
                         {tech}
                       </li>
@@ -167,23 +159,21 @@ export default async function ProjectPage({
                 </div>
               </div>
 
-              {/* ---------- the stage ----------
-                  Deliberately narrower than the text column: the screenshots are
-                  940x788 (portrait-ish), so a full-width stage swallows the fold. */}
+              {/* ---------- the stage ---------- */}
               <ProjectGallery title={project.title} images={project.images} />
             </article>
 
-            <section aria-labelledby="more-projects" className="space-y-5">
-              <div className="flex items-baseline justify-between gap-4 border-t border-gray-200 pt-6 dark:border-zinc-800">
-                {/* quiet register, so the h1 stays the page's only large heading */}
-                <h2 id="more-projects" className={LABEL}>
+            <section aria-labelledby="more-projects" className="space-y-6">
+              <div className="flex items-center justify-between gap-4">
+                <h2 id="more-projects" className="text-2xl font-semibold tracking-tight">
                   More projects
                 </h2>
                 <Link
                   href="/projects"
-                  className="shrink-0 text-sm font-medium text-blue-700 transition-colors hover:text-blue-800 dark:text-blue-400"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 text-sm font-medium text-blue-700 transition-colors hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                 >
-                  View all <span aria-hidden="true">&rarr;</span>
+                  View all
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
 
@@ -192,7 +182,7 @@ export default async function ProjectPage({
                   <li key={item.slug}>
                     <Link
                       href={`/projects/${item.slug}`}
-                      className="group block overflow-hidden rounded-xl border border-gray-200 bg-gray-50 transition-colors hover:border-blue-600/60 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-blue-400/60"
+                      className="group block h-full overflow-hidden rounded-xl border border-gray-200 bg-gray-50 transition-colors hover:border-blue-600/60 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-blue-400/60"
                     >
                       <div className="relative aspect-[940/788] w-full overflow-hidden bg-gray-100 dark:bg-zinc-950">
                         <Image
@@ -204,7 +194,7 @@ export default async function ProjectPage({
                         />
                       </div>
                       <div className="space-y-1 p-3">
-                        <p className="text-sm font-medium">{item.title}</p>
+                        <h3 className="text-sm font-medium">{item.title}</h3>
                         <p className="truncate text-xs text-gray-600 dark:text-gray-400">
                           {item.tech.slice(0, 2).join(", ")}
                         </p>

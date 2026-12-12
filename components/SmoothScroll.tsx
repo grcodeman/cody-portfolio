@@ -6,6 +6,7 @@ import "lenis/dist/lenis.css";
 
 export default function SmoothScroll() {
   useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis();
     let frame = 0;
 

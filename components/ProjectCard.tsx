@@ -3,15 +3,15 @@
 import { useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import ProjectShareActions from "@/components/ProjectShareActions";
 import type { Project } from "@/lib/projects";
 
 const MAX_TILT = 7; // degrees at the card's edge
 
 const MAX_TECH = 3;
-const TECH_CHAR_BUDGET = 16; // at 12px, leaves room for the icon actions on the same row
+const TECH_CHAR_BUDGET = 24; // at 12px, what fits one row of the narrowest card
 
 // Pick whole tech labels that fit one line; the rest collapse into "+N".
 // Budgeting by length beats flex-shrink, which ellipsises every pill at once.
@@ -21,7 +21,7 @@ function visibleTech(tech: string[]) {
   for (const t of tech.slice(0, MAX_TECH)) {
     if (t.length > budget && shown.length > 0) break;
     shown.push(t);
-    budget -= t.length + 2;
+    budget -= t.length + 3;
   }
   return shown;
 }
@@ -30,10 +30,13 @@ export default function ProjectCard({
   project,
   onClick,
   priority = false,
+  as: Heading = "h3",
 }: {
   project: Project;
   onClick?: () => void;
   priority?: boolean;
+  /** h3 under a section heading, h2 where the cards sit directly under the page's h1 */
+  as?: "h2" | "h3";
 }) {
   const headingId = `project-${project.slug}-title`;
   const awardId = `project-${project.slug}-award`;
@@ -60,14 +63,19 @@ export default function ProjectCard({
     if (tiltRef.current) tiltRef.current.style.transform = "";
   };
 
+  // A plain click or Enter opens the modal; cmd/ctrl/shift-click still opens the page.
+  const openModal = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!onClick || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    e.currentTarget.focus({ preventScroll: true }); // Safari doesn't focus clicked links; the modal returns focus here
+    resetTilt();
+    onClick();
+  };
+
   return (
     <article
       ref={tiltRef}
-      className={`block h-full [transform-style:preserve-3d] transition-transform duration-300 ease-out will-change-transform ${flying ? "z-30" : ""}`}
-      onClick={() => {
-        resetTilt();
-        onClick?.();
-      }}
+      className={`relative block h-full [transform-style:preserve-3d] transition-transform duration-300 ease-out will-change-transform ${flying ? "z-30" : ""}`}
       // a tilt transform under the flying thumb would skew what framer measures
       onMouseMove={flying ? undefined : handleTilt}
       onMouseLeave={resetTilt}
@@ -75,7 +83,7 @@ export default function ProjectCard({
     >
       {/* no overflow-hidden here: it would clip the thumbnail's flight back from the modal.
           The thumbnail rounds its own top corners instead. */}
-      <Card className="group h-full gap-0 py-0 bg-gray-50 dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 cursor-pointer transition-colors duration-300 hover:border-blue-600/60 dark:hover:border-blue-400/60">
+      <Card className="group h-full gap-0 py-0 bg-gray-50 dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 transition-colors duration-300 hover:border-blue-600/60 dark:hover:border-blue-400/60">
         {/* every screenshot is exported at 940x788, so matching that ratio crops nothing */}
         <motion.div
           layoutId={reduceMotion ? undefined : `project-thumb-${project.slug}`}
@@ -85,7 +93,7 @@ export default function ProjectCard({
         >
           <Image
             src={project.images[0]}
-            alt={project.title}
+            alt=""
             fill
             priority={priority}
             className="object-cover"
@@ -103,28 +111,33 @@ export default function ProjectCard({
           )}
         </motion.div>
 
-        <CardContent className="flex flex-col gap-2 p-4">
-          <h2 id={headingId} className="font-medium leading-snug">
-            {project.title}
-          </h2>
+        <CardContent className="flex flex-1 flex-col gap-2 p-4">
+          <Heading id={headingId} className="font-medium leading-snug">
+            {/* stretched over the whole card, so the card is one link */}
+            <Link
+              href={`/projects/${project.slug}`}
+              onClick={openModal}
+              className="outline-none! after:absolute after:inset-0 after:z-10 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-blue-600"
+            >
+              {project.title}
+            </Link>
+          </Heading>
+          <p className="line-clamp-3 text-sm text-gray-600 dark:text-gray-400">
+            {project.description}
+          </p>
           {/* budgeted above so this never wraps to a second row */}
-          <ul className="flex gap-1.5 overflow-hidden">
+          <ul className="mt-auto flex gap-1.5 overflow-hidden pt-1">
             {shownTech.map((tech) => (
-              <li
-                key={tech}
-                className="shrink-0 rounded-full bg-gray-200/70 px-2 py-0.5 text-xs whitespace-nowrap text-gray-700 dark:bg-zinc-800 dark:text-gray-300"
-              >
+              <li key={tech} className="pill shrink-0">
                 {tech}
               </li>
             ))}
             {extraTech > 0 && (
-              <li className="shrink-0 px-1 py-0.5 text-xs whitespace-nowrap text-gray-500 dark:text-gray-400">
+              <li className="shrink-0 py-0.5 text-xs leading-5 whitespace-nowrap text-gray-600 dark:text-gray-400">
                 +{extraTech}
+                <span className="sr-only"> more</span>
               </li>
             )}
-            <li className="ml-auto shrink-0">
-              <ProjectShareActions project={project} compact />
-            </li>
           </ul>
         </CardContent>
 

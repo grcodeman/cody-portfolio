@@ -20,25 +20,33 @@ export default function ProjectsPage() {
   return (
     <div className="text-black dark:text-white transition-colors duration-300">
       <ProjectsJsonLd projects={projects} />
-      <div className="mx-auto max-w-xl px-4 py-20">
+      <div className="mx-auto max-w-xl px-4 py-10 sm:py-20">
         <Header />
 
-        <main className="space-y-10">
-          <section className="space-y-8">
-            <h1 className="text-4xl font-bold">Projects</h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              Stuff I&apos;ve built, for work and for fun.
-            </p>
+        <main id="main">
+          <section className="space-y-6">
+            <div className="space-y-2">
+              <h1 className="text-4xl font-bold tracking-tight">Projects</h1>
+              <p className="text-gray-600 dark:text-gray-400">
+                Stuff I&apos;ve built, for work and for fun.
+              </p>
+            </div>
 
-            <ProjectFilter
-              active={activeCategory}
-              onChange={(cat) => setActiveCategory(cat)}
-            />
+            <div className="space-y-3">
+              <ProjectFilter
+                active={activeCategory}
+                onChange={(cat) => setActiveCategory(cat)}
+              />
+              <p role="status" className="text-sm text-gray-600 tabular-nums dark:text-gray-400">
+                {filtered.length} {filtered.length === 1 ? "project" : "projects"}
+              </p>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:relative md:left-1/2 md:-translate-x-1/2 md:w-[min(56rem,calc(100vw-3rem))]">
               {filtered.map((project, i) => (
                 <ProjectCard
                   key={project.slug}
+                  as="h2"
                   project={project}
                   priority={i === 0}
                   onClick={() => setSelectedProject(project)}

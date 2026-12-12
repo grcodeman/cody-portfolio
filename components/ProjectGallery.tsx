@@ -16,7 +16,7 @@ export default function ProjectGallery({
   return (
     <section
       aria-label={`${title} screenshots`}
-      className="mx-auto flex w-full max-w-[32rem] flex-col items-center gap-3 sm:flex-row sm:items-start"
+      className="flex w-full flex-col items-start gap-3 sm:flex-row sm:items-start"
     >
       {/* every screenshot is exported at 940x788, so matching that ratio crops nothing */}
       <div className="relative w-full min-w-0 flex-1">
@@ -41,7 +41,7 @@ export default function ProjectGallery({
               className={`object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none ${
                 i === active ? "opacity-100" : "opacity-0"
               }`}
-              sizes="(max-width: 639px) 100vw, 420px"
+              sizes="(max-width: 639px) 100vw, 544px"
             />
           ))}
         </div>

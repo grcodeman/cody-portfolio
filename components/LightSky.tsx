@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
+import { isSkyPaused } from "@/components/SkyToggle";
 
 // Light-mode background: a pale day sky with three layers of drifting clouds (parallax on scroll)
 // and the occasional small flock of birds — the daytime counterpart to the starfield.
@@ -72,14 +73,20 @@ export default function LightSky() {
     if (!canvas || !ctx || resolvedTheme !== "light") return;
 
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, raf = 0, last = 0, nextFlock = rand(8000, 15000);
+    let w = 0, h = 0, raf = 0, last = 0, t = 0, stale = true, nextFlock = rand(8000, 15000);
     let clouds: Cloud[] = [];
     let flock: Flock | null = null;
     let sky: CanvasGradient | null = null;
 
-    const draw = (t: number) => {
-      const dt = Math.min(t - last, 50) / 1000;
-      last = t;
+    const draw = (now: number) => {
+      const dt = Math.min(now - last, 50) / 1000;
+      last = now;
+      if (isSkyPaused() && !stale) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      stale = false;
+      t += dt * 1000; // own clock, so the sky picks up where it stopped after a pause
       const sec = still ? 0 : t / 1000;
       const scroll = still ? 0 : window.scrollY;
 
@@ -144,13 +151,14 @@ export default function LightSky() {
           ...makeCloud(l.scale), x: rand(0, w), y: rand(0, h), alpha: l.alpha * rand(0.8, 1), drift: l.drift * rand(0.8, 1.2), parallax: l.parallax,
         }))
       );
+      stale = true; // resizing wiped the canvas, so repaint once even while paused
       if (still) draw(0);
     };
 
     resize();
     canvas.style.opacity = "1"; // fade the sky in over the white body instead of snapping
     window.addEventListener("resize", resize);
-    if (!still) raf = requestAnimationFrame((t) => { last = t; draw(t); });
+    if (!still) raf = requestAnimationFrame((now) => { last = now - 16; draw(now); });
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);

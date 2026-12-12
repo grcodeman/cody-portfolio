@@ -10,18 +10,20 @@ interface ProjectFilterProps {
 
 export default function ProjectFilter({ active, onChange }: ProjectFilterProps) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+    // sized to sit on one line in the desktop column; wraps on phones so no category is hidden
+    <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-1.5">
       {CATEGORIES.map((category) => {
         const isActive = active === category;
         return (
           <button
             key={category}
+            type="button"
             onClick={() => onChange(category)}
             aria-pressed={isActive}
-            className={`relative whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200 ${
+            className={`relative min-h-9 whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors duration-200 ${
               isActive
                 ? "z-10 text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-zinc-800 dark:text-gray-400 dark:hover:bg-zinc-700"
+                : "bg-white/70 text-gray-700 hover:bg-white dark:bg-zinc-800 dark:text-gray-300 dark:hover:bg-zinc-700"
             }`}
           >
             {/* one shared element across all pills, so it slides between them */}

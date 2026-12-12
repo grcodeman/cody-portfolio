@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ExternalLink, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -20,6 +21,9 @@ const slideVariants = {
   exit: (d: number) => ({ x: d > 0 ? "-100%" : "100%" }),
 };
 
+const IMAGE_BUTTON = "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/85";
+const QUIET_ACTION = "inline-flex min-h-9 items-center gap-1.5 text-sm text-gray-600 transition-colors hover:text-black dark:text-gray-400 dark:hover:text-white";
+
 export default function ProjectModal({
   project,
   onClose,
@@ -35,6 +39,7 @@ export default function ProjectModal({
   const [settled, setSettled] = useState(false);
 
   const reduceMotion = useReducedMotion();
+  const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setSlide([0, 0]);
@@ -53,13 +58,29 @@ export default function ProjectModal({
 
   return (
     <Dialog open={!!project} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={`bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 sm:max-w-xl max-h-[90vh] p-0 ${settled ? "overflow-y-auto" : "overflow-visible"}`}>
+      {/* auto-rows-max stops the grid squashing the image row on short windows, which laid the
+          screenshot over the text; data-lenis-prevent lets the panel scroll while Lenis is stopped.
+          The width follows the window height so image and text fit together without cropping. */}
+      <DialogContent
+        data-lenis-prevent
+        onOpenAutoFocus={(e) => {
+          // start on the dialog itself, not on "Previous image"; remember the card for the way back
+          opener.current = document.activeElement as HTMLElement | null;
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          opener.current?.focus({ preventScroll: true });
+        }}
+        className={`auto-rows-max gap-0 rounded-xl outline-none! bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 sm:max-w-[min(36rem,max(24rem,66dvh))] max-h-[94dvh] p-0 ${settled ? "overflow-y-auto" : "overflow-visible"}`}
+      >
         {project && (
           <>
             {/* layoutId matches the card thumbnail, so the modal grows out of the card */}
             <motion.div
               layoutId={reduceMotion ? undefined : `project-thumb-${project.slug}`}
-              className="relative aspect-[940/788] w-full overflow-hidden"
+              className="relative aspect-[940/788] max-h-[60dvh] w-full overflow-hidden rounded-t-xl bg-gray-100 dark:bg-zinc-950"
               transition={{ type: "spring", stiffness: 300, damping: 34 }}
             >
               <AnimatePresence initial={false} custom={direction}>
@@ -70,19 +91,22 @@ export default function ProjectModal({
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={{ type: "spring", stiffness: 320, damping: 34 }}
+                  transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 34 }}
                   className="absolute inset-0"
                 >
                   <Image
                     src={project.images[currentIndex]}
-                    alt={project.title}
+                    alt={
+                      hasMultiple
+                        ? `${project.title} screenshot ${currentIndex + 1} of ${count}`
+                        : `${project.title} screenshot`
+                    }
                     fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 100vw, 560px"
+                    className="object-contain"
+                    sizes="(max-width: 640px) 100vw, 576px"
                   />
                 </motion.div>
               </AnimatePresence>
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white dark:from-zinc-900 to-transparent" />
               {project.award && (
                 <p className="absolute top-3 left-3 inline-flex items-center gap-1 bg-yellow-400 text-black text-xs font-semibold px-2 py-1 rounded-full">
                   <Trophy className="size-3.5" aria-hidden="true" />
@@ -93,75 +117,73 @@ export default function ProjectModal({
               {hasMultiple && (
                 <>
                   <button
+                    type="button"
                     onClick={() => goTo(currentIndex - 1, -1)}
-                    className="absolute left-2 top-1/2 z-10 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 transition-colors"
+                    className={`${IMAGE_BUTTON} left-3`}
                     aria-label="Previous image"
                   >
-                    <ChevronLeft className="size-5" />
+                    <ChevronLeft className="size-5" aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => goTo(currentIndex + 1, 1)}
-                    className="absolute right-2 top-1/2 z-10 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 transition-colors"
+                    className={`${IMAGE_BUTTON} right-3`}
                     aria-label="Next image"
                   >
-                    <ChevronRight className="size-5" />
+                    <ChevronRight className="size-5" aria-hidden="true" />
                   </button>
+                  <p
+                    aria-live="polite"
+                    className="absolute right-3 bottom-3 rounded-full bg-black/75 px-2.5 py-0.5 text-xs font-medium text-white tabular-nums"
+                  >
+                    <span className="sr-only">Image </span>
+                    {currentIndex + 1} / {count}
+                  </p>
                 </>
               )}
-              <DialogTitle className="absolute bottom-2 left-6 z-10 text-2xl font-bold text-black dark:text-white">
-                {project.title}
-              </DialogTitle>
-              <DialogDescription className="sr-only">{project.description}</DialogDescription>
             </motion.div>
 
-            {hasMultiple && (
-              <div className="flex justify-center gap-1.5 -mt-2 mb-1">
-                {project.images.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => goTo(i, i > currentIndex ? 1 : -1)}
-                    className={`size-2 rounded-full transition-colors ${
-                      i === currentIndex
-                        ? "bg-gray-800 dark:bg-gray-200"
-                        : "bg-gray-300 dark:bg-gray-600"
-                    }`}
-                    aria-label={`Go to image ${i + 1}`}
-                  />
-                ))}
+            <div className="space-y-4 p-5 sm:p-6">
+              <div className="space-y-2">
+                <DialogTitle className="text-2xl leading-tight font-semibold text-black dark:text-white">
+                  {project.title}
+                </DialogTitle>
+                <DialogDescription className="text-base text-gray-600 dark:text-gray-400">
+                  {project.description}
+                </DialogDescription>
               </div>
-            )}
 
-            <div className="px-6 pb-6 space-y-4">
-
-              <div className="flex flex-wrap gap-2">
+              <ul aria-label="Built with" className="flex flex-wrap gap-1.5">
                 {project.tech.map((t) => (
-                  <span
-                    key={t}
-                    className="text-xs px-2.5 py-1 rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-zinc-700"
-                  >
+                  <li key={t} className="pill">
                     {t}
-                  </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
-              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                {project.description}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                  {project.links.map((link) => (
+              {project.links.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {project.links.map((link, i) => (
                     <a
                       key={link.url}
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm px-4 py-2 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-zinc-700 hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors"
+                      className={i === 0 ? "btn-primary" : "btn-secondary"}
                     >
-                      <ExternalLink className="size-3.5" />
                       {link.label}
+                      <ArrowUpRight className="size-4" aria-hidden="true" />
                     </a>
-                ))}
-                <ProjectShareActions project={project} className="ml-auto" />
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center gap-6 border-t border-gray-200 pt-3 dark:border-zinc-800">
+                <Link href={`/projects/${project.slug}`} className={QUIET_ACTION}>
+                  Project page
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                <ProjectShareActions project={project} className={QUIET_ACTION} />
               </div>
             </div>
           </>
